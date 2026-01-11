@@ -12,9 +12,16 @@ import java.time.LocalDateTime;
 public class Car {
     private Integer id;
     private String licensePlate;
-    private Integer OwnerId;
+    private Integer ownerId;
     private LocalDateTime createdAt;
 
 
+    private String ownerName;
+
+    public Car(String licensePlate, Integer ownerId) {
+        this.licensePlate = licensePlate;
+        this.ownerId = ownerId;
+        this.createdAt = LocalDateTime.now();
+    }
 
  }
