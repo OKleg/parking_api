@@ -11,7 +11,7 @@ import java.sql.Statement;
 import java.util.List;
 import java.util.Optional;
 
-
+@Repository
 public class ParkingSpotRepository {
 
     private final JdbcTemplate jdbcTemplate;
@@ -45,7 +45,7 @@ public class ParkingSpotRepository {
     }
 
     // Поиск места по номеру (частичное совпадение)
-    public List<ParkingSpot> findByFullNameContaining(String searchTerm) {
+    public List<ParkingSpot> findBySpotNumberContaining(String searchTerm) {
         String sql = "SELECT * FROM parking_spots WHERE spot_number ILIKE ? ORDER BY spot_number";
         return jdbcTemplate.query(sql, parkingSpotRowMapper, "%" + searchTerm + "%");
     }
@@ -89,5 +89,9 @@ public class ParkingSpotRepository {
         String sql = "SELECT COUNT(*) FROM parking_spots WHERE id = ?";
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, id);
         return count != null && count > 0;
+    }
+    public void updateOccupiedStatus(Integer spotId, boolean isOccupied) {
+        String sql = "UPDATE parking_spots SET is_occupied = ?  WHERE id = ?";
+        jdbcTemplate.update(sql,isOccupied, spotId);
     }
 }

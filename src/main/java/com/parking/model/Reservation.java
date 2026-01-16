@@ -1,5 +1,6 @@
 package com.parking.model;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -9,13 +10,19 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Schema(description = "Бронирование")
 public class Reservation {
+    @Schema(description = "Уникальный идентификатор брони", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer id;
+    @Schema(description = "Уникальный идентификатор авто")
     private Integer carId;
+    @Schema(description = "Уникальный идентификатор места")
     private Integer spotId;
-    private String spot_number;
+    @Schema(description = "Начало брони")
     private LocalDateTime startTime;
+    @Schema(description = "Конец брони")
     private LocalDateTime endTime;
+    @Schema(description = "Оплата брони", example = "false")
     private Boolean isPaid;
 
     private String licensePlate;

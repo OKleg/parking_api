@@ -44,6 +44,17 @@ public class ReservationRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    public List<Reservation> findAll() {
+        String sql = """
+            SELECT r.*, c.license_plate, o.full_name, p.spot_number
+            FROM reservations r
+            JOIN cars c ON r.car_id = c.id
+            JOIN owners o ON c.owner_id = o.id
+            JOIN parking_spots p ON r.spot_id = p.id
+            ORDER BY r.start_time DESC
+            """;
+        return jdbcTemplate.query(sql, reservationRowMapper);
+    }
     public List<Reservation> findAllActive() {
         String sql = """
             SELECT r.*, c.license_plate, o.full_name, p.spot_number
@@ -52,18 +63,6 @@ public class ReservationRepository {
             JOIN owners o ON c.owner_id = o.id
             JOIN parking_spots p ON r.spot_id = p.id
             WHERE r.end_time IS NULL
-            ORDER BY r.start_time DESC
-            """;
-        return jdbcTemplate.query(sql, reservationRowMapper);
-    }
-
-    public List<Reservation> findAll() {
-        String sql = """
-            SELECT r.*, c.license_plate, o.full_name, p.spot_number
-            FROM reservations r
-            JOIN cars c ON r.car_id = c.id
-            JOIN owners o ON c.owner_id = o.id
-            JOIN parking_spots p ON r.spot_id = p.id
             ORDER BY r.start_time DESC
             """;
         return jdbcTemplate.query(sql, reservationRowMapper);
@@ -123,7 +122,7 @@ public class ReservationRepository {
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = connection.prepareStatement(sql, new String[]{"id"});
             ps.setInt(1, reservation.getCarId());
             ps.setInt(2, reservation.getSpotId());
             ps.setTimestamp(3, Timestamp.valueOf(reservation.getStartTime()));
@@ -167,6 +166,11 @@ public class ReservationRepository {
             WHERE car_id = ? AND end_time IS NULL
             """;
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, carId);
+        return count != null && count > 0;
+    }
+    public boolean existsById(Integer id) {
+        String sql = "SELECT COUNT(*) FROM reservations WHERE id = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, id);
         return count != null && count > 0;
     }
 }

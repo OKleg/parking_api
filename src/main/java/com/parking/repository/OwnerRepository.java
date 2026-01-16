@@ -26,6 +26,10 @@ public class OwnerRepository {
         Owner owner = new Owner();
         owner.setId(rs.getInt("id"));
         owner.setFullName(rs.getString("full_name"));
+        Timestamp createdAt = rs.getTimestamp("created_at");
+        if (createdAt != null) {
+            owner.setCreatedAt(createdAt.toLocalDateTime());
+        }
         return owner;
     };
     // Найти всех владельцев
@@ -58,8 +62,9 @@ public class OwnerRepository {
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = connection.prepareStatement(sql, new String[]{"id"});
             ps.setString(1, owner.getFullName());
+            ps.setTimestamp(2, Timestamp.valueOf(owner.getCreatedAt()));
             return ps;
         }, keyHolder);
 

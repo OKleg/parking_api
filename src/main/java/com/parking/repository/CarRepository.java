@@ -45,8 +45,9 @@ public class CarRepository {
     // Найти все машины
     public List<Car> findAll() {
         String sql = """
-            SELECT c.*
+            SELECT c.*, o.full_name as owner_name 
             FROM cars c 
+            JOIN owners o ON c.owner_id = o.id 
             ORDER BY c.created_at DESC
             """;
         return jdbcTemplate.query(sql, carWithOwnerRowMapper);
@@ -54,8 +55,9 @@ public class CarRepository {
     // Найти по машину по id
     public Optional<Car> findById(Integer id) {
         String sql = """
-            SELECT c.* 
+            SELECT c.*, o.full_name as owner_name 
             FROM cars c 
+            JOIN owners o ON c.owner_id = o.id 
             WHERE c.id = ?
             """;
         try {
@@ -68,8 +70,9 @@ public class CarRepository {
     // Найти машину по номеру
     public List<Car> findByLicensePlateContaining(String searchTerm) {
         String sql = """
-            SELECT c.*
-            FROM cars c  
+            SELECT c.*, o.full_name as owner_name 
+            FROM cars c 
+            JOIN owners o ON c.owner_id = o.id 
             WHERE c.license_plate ILIKE ? 
             ORDER BY c.license_plate
             """;
@@ -87,7 +90,7 @@ public class CarRepository {
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = connection.prepareStatement(sql, new String[]{"id"});
             ps.setString(1, car.getLicensePlate());
             ps.setInt(2, car.getOwnerId());
             ps.setTimestamp(3, Timestamp.valueOf(car.getCreatedAt()));
@@ -113,9 +116,9 @@ public class CarRepository {
         return rowsAffected > 0;
     }
     // Существует ли запись о машине
-    public boolean existsByLicensePlate(String licensePlate) {
-        String sql = "SELECT COUNT(*) FROM cars WHERE license_plate = ?";
-        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, licensePlate);
+    public boolean existsById(Integer id) {
+        String sql = "SELECT COUNT(*) FROM cars WHERE id = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, id);
         return count != null && count > 0;
     }
 }
