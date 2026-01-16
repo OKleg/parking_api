@@ -5,9 +5,9 @@ import lombok.Data;
 
 @Data
 public class ReservationRequest {
-    @NotNull(message = "carId is required")
+    @NotNull(message = "необходим carId")
     private Integer carId;
 
-    @NotNull(message = "spotId is required")
+    @NotNull(message = "необходим spotId")
     private Integer spotId;
 }

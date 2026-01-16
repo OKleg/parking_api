@@ -4,7 +4,6 @@ import com.parking.model.ParkingSpot;
 import com.parking.repository.ParkingSpotRepository;
 import com.parking.repository.ReservationRepository;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
@@ -34,13 +33,25 @@ public class ParkingSpotController {
     // POST /api/parking_spots
     @Operation(summary = "Создать новое парковочное место")
     @PostMapping
-    public ResponseEntity<ParkingSpot> createSpot( @RequestBody ParkingSpot spot) {
+    public ResponseEntity<?> createSpot( @RequestBody ParkingSpot spot) {
         if (spot.getSpotNumber() == null || spot.getSpotNumber().trim().isEmpty()) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().body("Номер места необходим");
+        }
+        String spotNumber = spot.getSpotNumber().trim();
+
+        if (spotRepository.existsBySpotNumber(spotNumber)) {
+            return ResponseEntity.badRequest()
+                    .body("Место с номером '" + spotNumber + "' уже существует");
         }
         ParkingSpot newSpot = new ParkingSpot(spot.getSpotNumber().trim());
-        ParkingSpot savedSpot = spotRepository.save(newSpot);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedSpot);
+        try {
+            ParkingSpot savedSpot = spotRepository.save(newSpot);
+            return ResponseEntity.status(HttpStatus.CREATED).body(savedSpot);
+        } catch (Exception e) {
+            System.out.println("Exception in createOwner: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body("Exception: " + e.getMessage());
+        }
     }
 
     // GET /api/parking_spots/search?query=...

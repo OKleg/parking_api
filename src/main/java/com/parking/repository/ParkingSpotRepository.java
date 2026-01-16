@@ -1,4 +1,5 @@
 package com.parking.repository;
+
 import com.parking.model.ParkingSpot;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -33,6 +34,7 @@ public class ParkingSpotRepository {
         String sql = "SELECT * FROM parking_spots ORDER BY spot_number DESC";
         return jdbcTemplate.query(sql, parkingSpotRowMapper);
     }
+
     // Найти место по ID
     public Optional<ParkingSpot> findById(Integer id) {
         String sql = "SELECT * FROM parking_spots WHERE id = ?";
@@ -55,14 +57,12 @@ public class ParkingSpotRepository {
         String sql = "INSERT INTO parking_spots (spot_number, is_occupied) VALUES (?, ?)";
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
-
         jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = connection.prepareStatement(sql, new String[]{"id"});
             ps.setString(1, parkingSpot.getSpotNumber());
             ps.setBoolean(2, parkingSpot.getIsOccupied());
             return ps;
         }, keyHolder);
-
         if (keyHolder.getKey() != null) {
             parkingSpot.setId(keyHolder.getKey().intValue());
         }
@@ -73,7 +73,7 @@ public class ParkingSpotRepository {
     // Обновить место
     public ParkingSpot update(ParkingSpot parkingSpot) {
         String sql = "UPDATE parking_spots SET spot_number = ?, is_occupied = ?  WHERE id = ?";
-        jdbcTemplate.update(sql, parkingSpot.getSpotNumber(),parkingSpot.getIsOccupied(), parkingSpot.getId());
+        jdbcTemplate.update(sql, parkingSpot.getSpotNumber(), parkingSpot.getIsOccupied(), parkingSpot.getId());
         return parkingSpot;
     }
 
@@ -90,8 +90,16 @@ public class ParkingSpotRepository {
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, id);
         return count != null && count > 0;
     }
+
+    // Проверить, существует ли место по номеру
+    public boolean existsBySpotNumber(String spotNumber) {
+        String sql = "SELECT COUNT(*) FROM parking_spots WHERE spot_number = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, spotNumber);
+        return count != null && count > 0;
+    }
+
     public void updateOccupiedStatus(Integer spotId, boolean isOccupied) {
         String sql = "UPDATE parking_spots SET is_occupied = ?  WHERE id = ?";
-        jdbcTemplate.update(sql,isOccupied, spotId);
+        jdbcTemplate.update(sql, isOccupied, spotId);
     }
 }

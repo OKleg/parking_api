@@ -22,20 +22,20 @@ public class ReservationRepository {
     // RowMapper для JOIN запроса с авто, владельцем и местом
     private final RowMapper<Reservation> reservationRowMapper = (rs, rowNum) -> {
         Reservation reservation = new Reservation();
-        reservation.setId(rs.getInt("r.id"));
-        reservation.setCarId(rs.getInt("r.car_id"));
-        reservation.setSpotId(rs.getInt("r.spot_id"));
-        reservation.setStartTime(rs.getTimestamp("r.start_time").toLocalDateTime());
+        reservation.setId(rs.getInt("id"));
+        reservation.setCarId(rs.getInt("car_id"));
+        reservation.setSpotId(rs.getInt("spot_id"));
+        reservation.setStartTime(rs.getTimestamp("start_time").toLocalDateTime());
 
-        Timestamp endTime = rs.getTimestamp("r.end_time");
+        Timestamp endTime = rs.getTimestamp("end_time");
         if (endTime != null) {
             reservation.setEndTime(endTime.toLocalDateTime());
         }
 
-        reservation.setIsPaid(rs.getBoolean("r.is_paid"));
-        reservation.setLicensePlate(rs.getString("c.license_plate"));
-        reservation.setOwnerName(rs.getString("o.full_name"));
-        reservation.setSpotNumber(rs.getString("p.spot_number"));
+        reservation.setIsPaid(rs.getBoolean("is_paid"));
+        reservation.setLicensePlate(rs.getString("license_plate"));
+        reservation.setOwnerName(rs.getString("owner_name"));
+        reservation.setSpotNumber(rs.getString("spot_number"));
 
         return reservation;
     };
@@ -46,7 +46,7 @@ public class ReservationRepository {
 
     public List<Reservation> findAll() {
         String sql = """
-            SELECT r.*, c.license_plate, o.full_name, p.spot_number
+            SELECT r.*, c.license_plate as license_plate, o.full_name as owner_name, p.spot_number as spot_number
             FROM reservations r
             JOIN cars c ON r.car_id = c.id
             JOIN owners o ON c.owner_id = o.id
@@ -57,7 +57,7 @@ public class ReservationRepository {
     }
     public List<Reservation> findAllActive() {
         String sql = """
-            SELECT r.*, c.license_plate, o.full_name, p.spot_number
+            SELECT r.*, c.license_plate as license_plate, o.full_name as owner_name, p.spot_number as spot_number
             FROM reservations r
             JOIN cars c ON r.car_id = c.id
             JOIN owners o ON c.owner_id = o.id
@@ -70,7 +70,7 @@ public class ReservationRepository {
 
     public Optional<Reservation> findById(Integer id) {
         String sql = """
-            SELECT r.*, c.license_plate, o.full_name, p.spot_number
+            SELECT r.*, c.license_plate as license_plate, o.full_name as owner_name, p.spot_number as spot_number
             FROM reservations r
             JOIN cars c ON r.car_id = c.id
             JOIN owners o ON c.owner_id = o.id
@@ -88,7 +88,7 @@ public class ReservationRepository {
     // Поиск брони по номеру авто
     public List<Reservation> findByLicensePlateContaining(String searchTerm) {
         String sql = """
-            SELECT r.*, c.license_plate, o.full_name, p.spot_number
+            SELECT r.*, c.license_plate as license_plate, o.full_name as owner_name, p.spot_number as spot_number
             FROM reservations r
             JOIN cars c ON r.car_id = c.id
             JOIN owners o ON c.owner_id = o.id
@@ -103,7 +103,7 @@ public class ReservationRepository {
     // Поиск брони по ФИО владельца
     public List<Reservation> findByOwnerNameContaining(String searchTerm) {
         String sql = """
-            SELECT r.*, c.license_plate, o.full_name, p.spot_number
+            SELECT r.*, c.license_plate as license_plate, o.full_name as owner_name, p.spot_number as spot_number
             FROM reservations r
             JOIN cars c ON r.car_id = c.id
             JOIN owners o ON c.owner_id = o.id

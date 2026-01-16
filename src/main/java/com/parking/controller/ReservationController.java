@@ -1,6 +1,7 @@
 package com.parking.controller;
 
 import com.parking.dto.ReservationRequest;
+import com.parking.model.Owner;
 import com.parking.model.Reservation;
 import com.parking.repository.CarRepository;
 import com.parking.repository.ParkingSpotRepository;
@@ -49,7 +50,14 @@ public class ReservationController {
         List<Reservation> reservations = reservationRepository.findAllActive();
         return ResponseEntity.ok(reservations);
     }
-
+    // GET /api/reservations/{id}
+    @Operation(summary = "Получить бронь по ID")
+    @GetMapping("/{id}")
+    public ResponseEntity<Reservation> getReservationById(@PathVariable Integer id) {
+        return reservationRepository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
     // GET /api/reservations/search-by-car?licensePlate=... - поиск по номеру авто
     @Operation(summary = "Поиск брони по номеру авто")
     @GetMapping("/search-by-car")

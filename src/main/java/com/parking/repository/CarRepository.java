@@ -34,11 +34,11 @@ public class CarRepository {
 
     private final RowMapper<Car> carWithOwnerRowMapper = (rs, rowNum) -> {
         Car car = new Car();
-        car.setId(rs.getInt("c.id"));
-        car.setLicensePlate(rs.getString("c.license_plate"));
-        car.setOwnerId(rs.getInt("c.owner_id"));
-        car.setOwnerName(rs.getString("o.full_name"));
-        car.setCreatedAt(rs.getTimestamp("c.created_at").toLocalDateTime());
+        car.setId(rs.getInt("id"));
+        car.setLicensePlate(rs.getString("license_plate"));
+        car.setOwnerId(rs.getInt("owner_id"));
+        car.setOwnerName(rs.getString("owner_name"));
+        car.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
         return car;
     };
 
